@@ -6,6 +6,8 @@ import {
   hoursToMinutesSeconds,
   formatMinutesSeconds,
   batchesProduced,
+  hoursBetweenClockTimes,
+  hoursForInput,
 } from './lib/allocate.js';
 
 const ITEMS = ['a', 'b', 'c', 'd', 'e', 'f'];
@@ -171,6 +173,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const countBatchTime = document.getElementById('count-batch-time');
   const countLeftover = document.getElementById('count-leftover');
 
+  const spanStart = document.getElementById('span-start');
+  const spanEnd = document.getElementById('span-end');
+  const spanHours = document.getElementById('span-hours');
+  const spanDetail = document.getElementById('span-detail');
+  const spanErrorRegion = document.getElementById('span-errors');
+  const spanUse = document.getElementById('span-use');
+  let spanValue = null;
+
   const convertInput = document.getElementById('convert-hours');
   const convertOutput = document.getElementById('convert-out');
   const convertErrorRegion = document.getElementById('convert-errors');
@@ -248,6 +258,34 @@ document.addEventListener('DOMContentLoaded', () => {
     flash(countLeftover, formatSeconds(produced.leftoverSeconds));
   };
 
+  const calculateSpan = () => {
+    const errors = [];
+    setInvalid(spanStart, false);
+    setInvalid(spanEnd, false);
+    let span = null;
+    // Blank until both times are entered; a partly typed time reads as blank too.
+    if (spanStart.value && spanEnd.value) {
+      span = hoursBetweenClockTimes(spanStart.value, spanEnd.value);
+      if (!span.ok) {
+        const which = span.reason === 'start-invalid' ? spanStart : spanEnd;
+        setInvalid(which, true);
+        errors.push(`${which === spanStart ? 'Start' : 'End'} time is not a valid time of day.`);
+        span = null;
+      }
+    } else if (spanStart.validity.badInput || spanEnd.validity.badInput) {
+      errors.push('Enter both times in full.');
+    }
+    renderErrors(spanErrorRegion, errors);
+    const minutes = span ? Math.round(span.minutes) : 0;
+    flash(spanHours, formatShare(span ? span.hours : 0));
+    const detail = `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+    flash(spanDetail, span && span.overnight ? `${detail} · crosses midnight` : detail);
+    // Hand Total Hours the exact span (8 decimals), not the 4 shown, so a
+    // span that fits a whole number of batches is not rounded short.
+    spanValue = span && span.minutes > 0 ? hoursForInput(span.hours) : null;
+    spanUse.disabled = spanValue === null;
+  };
+
   const calculateConvert = () => {
     const hours = readField(convertInput, 'Hours');
     renderErrors(convertErrorRegion, hours.ok ? [] : [hours.message]);
@@ -275,6 +313,19 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('change', calculateAlloc);
   });
 
+  spanUse.addEventListener('click', () => {
+    if (spanValue === null) return;
+    allocHoursInput.value = spanValue;
+    calculateAlloc();
+    allocHoursInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    allocHoursInput.classList.remove('updated');
+    void allocHoursInput.offsetWidth;
+    allocHoursInput.classList.add('updated');
+  });
+  [spanStart, spanEnd].forEach((input) => {
+    input.addEventListener('input', calculateSpan);
+    input.addEventListener('change', calculateSpan);
+  });
   convertInput.addEventListener('input', calculateConvert);
   convertInput.addEventListener('change', calculateConvert);
 
@@ -282,6 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   calculateShare();
   calculateAlloc();
+  calculateSpan();
   calculateConvert();
 });
 

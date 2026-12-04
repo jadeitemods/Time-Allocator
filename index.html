@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="Split time across items by their share, count items produced in whole batches, and convert hours to minutes." />
+<meta name="description" content="Split time across items by their share, count items produced in whole batches, turn clock times into hours, and convert hours to minutes." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0F172A" />
 <!-- Home-screen web app (iOS + Android) -->
@@ -108,7 +108,8 @@
             position: relative;
         }
 
-        input[type="number"] {
+        input[type="number"],
+        input[type="time"] {
             width: 100%;
             background: var(--color-surface);
             border: 1px solid transparent;
@@ -121,23 +122,35 @@
             appearance: textfield; /* Remove spinners default */
         }
 
+        input[type="time"] {
+            min-height: 3.1rem;
+            -webkit-appearance: none;
+        }
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.7);
+        }
+
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
 
-        input[type="number"]:focus {
+        input[type="number"]:focus,
+        input[type="time"]:focus {
             border-color: var(--color-accent);
             box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.1);
         }
 
-        input[type="number"]:focus:not(:focus-visible) {
+        input[type="number"]:focus:not(:focus-visible),
+        input[type="time"]:focus:not(:focus-visible) {
             outline: none;
         }
 
         input[type="number"].invalid,
-        input[type="number"].invalid:focus {
+        input[type="number"].invalid:focus,
+        input[type="time"].invalid,
+        input[type="time"].invalid:focus {
             border-color: var(--color-error);
             box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
         }
@@ -351,6 +364,31 @@
             align-items: center;
             justify-content: space-between;
         }
+        .btn {
+            align-self: flex-start;
+            margin-top: var(--spacing-sm);
+            min-height: 44px;
+            padding: 0.6rem 1rem;
+            background: transparent;
+            color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            border-radius: var(--border-radius);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+        }
+        .btn:hover:not(:disabled) {
+            background: var(--color-accent);
+            color: var(--color-bg);
+        }
+        .btn:disabled {
+            color: var(--color-muted);
+            border-color: var(--color-surface);
+            cursor: not-allowed;
+        }
+
         .result-sub {
             font-size: 0.8rem;
             font-style: italic;
@@ -830,7 +868,46 @@
     </section>
 
 
-    <!-- SECTION 5: HOURS TO MINUTES (helper for entering precise Total Hours) -->
+    <!-- SECTION 5: CLOCK TIMES TO HOURS (helper for entering precise Total Hours) -->
+    <section>
+        <h2 class="section-title">Clock Times to Hours</h2>
+        <p class="results-note">A start and end time of day, as decimal hours. An end time earlier than the start counts as the next day.</p>
+        <div class="grid-2-col">
+            <div class="input-group">
+                <div class="label-row">
+                    <span class="label">Start</span>
+                </div>
+                <div class="time-inputs">
+                    <div class="input-wrapper">
+                        <label class="visually-hidden" for="span-start">Start time</label>
+                        <input type="time" id="span-start">
+                    </div>
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="label-row">
+                    <span class="label">End</span>
+                </div>
+                <div class="time-inputs">
+                    <div class="input-wrapper">
+                        <label class="visually-hidden" for="span-end">End time</label>
+                        <input type="time" id="span-end">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="span-errors" class="error-list" role="alert" aria-live="polite" hidden></div>
+        <div class="result-row result-row-stacked" aria-live="polite">
+            <div class="result-main">
+                <span class="result-label">Hours</span>
+                <span class="result-value" id="span-hours">0.0000</span>
+            </div>
+            <span class="result-sub" id="span-detail">0 h 0 min</span>
+        </div>
+        <button type="button" class="btn" id="span-use" disabled>Use as Total Hours</button>
+    </section>
+
+    <!-- SECTION 6: HOURS TO MINUTES (helper for entering precise Total Hours) -->
     <section>
         <h2 class="section-title">Hours to Minutes</h2>
         <p class="results-note">Check a decimal Total Hours value: shown as minutes and seconds, rounded to the nearest second.</p>
@@ -859,7 +936,7 @@
 <strong>On your home screen:</strong> in Safari, tap Share, then “Add to Home Screen” — it will open full-screen as <strong>Time Alloc</strong>, with no address bar.</p>
 
     <div class="footer">
-        TIME CALCULATOR v1.4
+        TIME CALCULATOR v1.5
     </div>
 </div>
 
