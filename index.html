@@ -364,6 +364,31 @@
             align-items: center;
             justify-content: space-between;
         }
+        .btn {
+            align-self: flex-start;
+            margin-top: var(--spacing-sm);
+            min-height: 44px;
+            padding: 0.6rem 1rem;
+            background: transparent;
+            color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            border-radius: var(--border-radius);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+        }
+        .btn:hover:not(:disabled) {
+            background: var(--color-accent);
+            color: var(--color-bg);
+        }
+        .btn:disabled {
+            color: var(--color-muted);
+            border-color: var(--color-surface);
+            cursor: not-allowed;
+        }
+
         .result-sub {
             font-size: 0.8rem;
             font-style: italic;
@@ -879,6 +904,7 @@
             </div>
             <span class="result-sub" id="span-detail">0 h 0 min</span>
         </div>
+        <button type="button" class="btn" id="span-use" disabled>Use as Total Hours</button>
     </section>
 
     <!-- SECTION 6: HOURS TO MINUTES (helper for entering precise Total Hours) -->
